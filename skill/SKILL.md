@@ -39,4 +39,4 @@ Before scraping a site, read `~/.claude/skills/web-scraping/../sites/<site>.md` 
 
 ## More
 
-`agent-surf --help`. Install, tests and credits: the repo README (`~/.claude/skills/web-scraping/../README.md`). Results of the 12-site test: `sites/results-2026-12-04.md`.
+`agent-surf --help`. Install, tests and credits: the repo README (`~/.claude/skills/web-scraping/../README.md`). Test results: `sites/results-2026-12-04.md` (12 sites), `sites/results-2026-12-05.md` (20 sites, with a curl baseline).
