@@ -258,6 +258,8 @@ def load(session, deadline, method, address, data=None, headers=None):
     try:
         check_blocked(response.status_code)
         if response.status_code >= 400:
+            # agent-surf: read the error page first; some sites answer bots with a 5xx block page.
+            check_blocked(response.status_code, next(response.iter_content(), b"")[:65536])
             raise Unreadable(f"could not load the page: HTTP {response.status_code}")
         kind = response.headers.get("content-type", "text/html").split(";")[0].strip().lower()
         if not (kind.startswith("text/") or kind.endswith(("json", "xml", "javascript"))):
@@ -343,6 +345,8 @@ def fetch_in(session, address, deadline, layers):
 REFUSALS = {202, 401, 403, 405, 429}
 # Anubis and Akamai, which answer 200.
 BOT_CHECKS = (b'id="anubis_version"', b'id="sec-if-cpt-container"')
+# agent-surf: text on error pages that are really block pages (Amazon's 503, seen 2026-12-05).
+BLOCK_TEXT = (b"automated access",)
 # agent-surf: markers of a challenge page that is still a challenge after the solver.
 STILL_CHALLENGE = ("js_challenge", "cf-chl", "challenge-platform")
 # The link previews of Slack and iMessage.
@@ -359,6 +363,8 @@ class Blocked(Unreadable):
 def check_blocked(status, body=b""):
     if status in REFUSALS:
         raise Blocked(f"could not load the page: HTTP {status}")
+    if status >= 400 and any(mark in body.lower() for mark in BLOCK_TEXT):
+        raise Blocked(f"could not load the page: HTTP {status} (a block page)")
     if any(mark in body for mark in BOT_CHECKS):
         raise Blocked("could not load the page: blocked by a bot check")
 

@@ -18,7 +18,7 @@ Try the cheapest way that works, check that you got the real page, and write dow
 
 ## Check the content, every time
 
-A challenge page can come back as HTTP 200. Pass `--expect <text you know is on the real page>` (a post ID, a title word), or check for it yourself. agent-surf exit codes:
+A challenge page can come back as HTTP 200, and block pages often repeat your search term. Pass `--expect` with text that only the real page has: a post ID, a product name, a job title, never the query itself. Or check for it yourself. agent-surf exit codes:
 
 | Exit | Meaning | What to do |
 |---|---|---|
@@ -26,6 +26,10 @@ A challenge page can come back as HTTP 200. Pass `--expect <text you know is on 
 | 2 | blocked: refused, rate-limited, or still a bot check | go down the ladder, or stop; don't hammer |
 | 3 | loaded but empty, or `--expect` text missing | the page probably needs a browser (step 4) |
 | 1 | other error (DNS, timeout, not a text page) | check the URL |
+
+## Read the right output
+
+Markdown (the default) suits articles, docs and listings. App-style pages (YouTube, product grids, profiles) often render as a shell, with the data in JSON embedded in the HTML. If the Markdown is only a title and a footer, use `--html` and look for that JSON (for example `ytInitialData`, `__NEXT_DATA__`, `application/ld+json`) before reaching for a browser.
 
 ## Per-site notes
 

@@ -30,10 +30,10 @@ class Stubbed(unittest.TestCase):
             self.seen_agents.append(session.headers.get("user-agent", ""))
             status, html = self.pages(session, address) if callable(self.pages) else self.pages.pop(0)
             sharp_fetch.check_blocked(status)
-            if status >= 400:
-                raise sharp_fetch.Unreadable(f"could not load the page: HTTP {status}")
             body = html.encode()
             sharp_fetch.check_blocked(status, body)
+            if status >= 400:
+                raise sharp_fetch.Unreadable(f"could not load the page: HTTP {status}")
             return address, "text/html", "utf-8", body
 
         sharp_fetch.load = load
@@ -65,6 +65,17 @@ class ExitCodes(Stubbed):
     def test_rate_limit_is_exit_2(self):
         self.pages = lambda session, address: (429, "slow down")
         self.assertEqual(self.run_cli()[0], 2)
+
+    def test_bot_page_with_error_status_is_exit_2(self):
+        # Amazon answers bots with a 503 page that asks them to contact its API team (seen 2026-12-05).
+        self.pages = lambda session, address: (503, "<title>Sorry! Something went wrong!</title>To discuss automated access to Amazon data please contact api-services-support@amazon.com.")
+        code, _, err = self.run_cli()
+        self.assertEqual(code, 2)
+        self.assertIn("503", err)
+
+    def test_plain_server_error_is_exit_1(self):
+        self.pages = lambda session, address: (503, "<title>Service Unavailable</title>Back soon.")
+        self.assertEqual(self.run_cli()[0], 1)
 
     def test_challenge_marker_is_exit_2(self):
         # The solver's navigation leads back to another challenge page every round.
