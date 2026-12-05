@@ -1,0 +1,6 @@
+#!/bin/bash
+# Shim: resolve this repo through the ~/.local/bin symlink, then run the CLI in its venv.
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do dir="$(cd "$(dirname "$src")" && pwd)"; src="$(readlink "$src")"; case "$src" in /*) ;; *) src="$dir/$src" ;; esac; done
+REPO="$(cd "$(dirname "$src")/.." && pwd)"
+exec "$REPO/.venv/bin/python" -I "$REPO/src/agent_surf.py" "$@"
